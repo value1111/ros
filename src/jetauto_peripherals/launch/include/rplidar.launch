@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!--
+  已被 jetauto_lidar_bridge 替换。
+  原文件备份：rplidar.launch.orig（同目录）
+  原因：厂商 rplidar_ros/rplidarNode 与这颗雷达固件不兼容，startScan 稳定失败。
+  回滚：cp rplidar.launch.orig rplidar.launch
+-->
+<launch>
+    <arg name="lidar_type"      default="A1" doc="laser_type [A1, A2]"/>
+    <arg name="scanner_name"    default="/scan_raw" />
+    <arg name="laser_frame"     default="lidar_frame" />
+
+    <node name="rplidarNode" pkg="jetauto_slam" type="jetauto_lidar_bridge.py"
+          output="screen" respawn="true" respawn_delay="2">
+        <param name="serial_port" type="string" value="/dev/lidar"/>
+        <param if="$(eval lidar_type == 'A1')" name="baud" type="int" value="115200"/>
+        <param if="$(eval lidar_type == 'A2')" name="baud" type="int" value="256000"/>
+        <param name="frame_id"  type="string" value="$(arg laser_frame)"/>
+        <param name="bins"      type="int"    value="360"/>
+        <param name="mirror"    type="bool"   value="true"/>
+        <param name="angle_offset" type="double" value="0.0"/>
+        <param name="range_min" type="double" value="0.15"/>
+        <param name="range_max" type="double" value="12.0"/>
+        <param name="no_return" type="string" value="inf"/>
+        <remap from="scan" to="$(arg scanner_name)" />
+    </node>
+</launch>
